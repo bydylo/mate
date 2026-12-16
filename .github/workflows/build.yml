@@ -1,0 +1,45 @@
+name: Build MATE APKs
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v5
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build MATE Client and Representation APKs
+        run: |
+          ./gradlew :client:assembleDebug
+          ./gradlew :representation:assembleDebugAndroidTest
+
+      - name: Upload Client APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mate-client-debug
+          path: client/build/outputs/apk/debug/*.apk
+
+      - name: Upload Representation Test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mate-representation-androidTest
+          path: representation/build/outputs/apk/androidTest/debug/*.apk
